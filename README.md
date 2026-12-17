@@ -2,6 +2,8 @@
 
 App per segnare ricariche e calcolare chi paga chi. Funziona offline dopo la prima apertura.
 
+Pagina di presentazione da condividere: `info/` (online su `https://xbit18.github.io/cassa/info/`).
+
 ## Pubblicarla (una volta sola, gratis)
 **GitHub Pages:** crea un repo pubblico, carica tutti i file di questa cartella nella radice,
 poi Settings → Pages → Branch `main` / root → Save. Dopo un minuto è su

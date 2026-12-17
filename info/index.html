@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il Banco – la cassa della serata a carte</title>
+<meta name="description" content="Il banchiere segna ricariche e uscite con un tocco. A fine serata si contano le fiches e l'app dice chi paga chi. Gratis, funziona offline, nessun account.">
+<meta property="og:title" content="Il Banco – la cassa della serata a carte">
+<meta property="og:description" content="Ricariche con un tocco, conti in fiches o in euro, e a fine serata chi paga chi. Gratis e offline.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://xbit18.github.io/cassa/info/">
+<meta property="og:image" content="https://xbit18.github.io/cassa/info/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#4a0f16">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<style>
+  @font-face{font-family:"Gloock";src:url(../fonts/gloock.woff2) format("woff2");font-display:swap}
+  @font-face{font-family:"Courier Prime";src:url(../fonts/courier-prime-400.woff2) format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Courier Prime";src:url(../fonts/courier-prime-700.woff2) format("woff2");font-weight:700;font-display:swap}
+  :root{--felt:#4a0f16;--felt-deep:#2a0a0e;--felt-hi:#6b1720;--paper:#f4ead3;--rule:#d8c69c;--ink:#22170f;--ink-soft:#6e5c44;
+        --gold:#e0b04f;--gold-deep:#a87a22;--red:#c0301f;
+        --display:"Gloock",Georgia,serif;--type:"Courier Prime","Courier New",monospace}
+  *{box-sizing:border-box;min-width:0}
+  html{background:var(--felt-deep)}
+  body{margin:0;font:17px/1.55 var(--type);color:var(--paper);background:var(--felt);overflow-x:clip}
+  a{color:var(--gold)}a:hover{color:var(--paper)}
+  .wrap{max-width:1180px;margin:0 auto}
+  section{padding:88px 24px}
+  h1,h2,h3{font-family:var(--display);font-weight:400;margin:0}
+  h2{font-size:clamp(34px,4.5vw,52px);line-height:1.05;margin-bottom:12px}
+  .lead{margin:0 0 48px;max-width:40em}
+  .btn{display:inline-block;border-radius:14px;padding:16px 28px;text-decoration:none;font-weight:700;font-size:16px;letter-spacing:.5px;text-transform:uppercase}
+  .btn:focus-visible,.pill:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+  .phone{background:#120406;border-radius:46px;padding:12px;box-shadow:0 40px 80px -30px rgba(0,0,0,.9),0 0 0 1.5px rgba(224,176,79,.35)}
+  .phone img{display:block;width:100%;height:auto;aspect-ratio:390/844;border-radius:36px}
+  .paper{background:var(--paper);color:var(--ink)}
+  .paper .lead{color:var(--ink-soft)}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+  .hero{background:radial-gradient(120% 90% at 70% 10%,var(--felt-hi) 0%,var(--felt) 45%,var(--felt-deep) 100%);padding:28px 24px 80px}
+  nav{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  .logo{font-family:var(--display);font-size:30px;line-height:1;color:var(--paper);text-decoration:none}
+  .logo span{color:var(--gold)}
+  .pill{color:var(--paper);border:1.5px solid rgba(244,234,211,.45);border-radius:999px;padding:10px 20px;text-decoration:none;font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase}
+  .hero-row{display:flex;flex-wrap:wrap;align-items:center;gap:56px;margin-top:56px}
+  .hero-text{flex:1 1 420px}
+  h1{font-size:clamp(40px,6vw,72px);line-height:1.02;margin-bottom:24px}
+  h1 span{color:var(--gold)}
+  .hero-text p{font-size:19px;margin:0 0 32px;max-width:34em;color:rgba(244,234,211,.85)}
+  .cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+  .gold{background:var(--gold);color:var(--felt-deep);box-shadow:0 5px 0 var(--gold-deep)}
+  .gold:hover{color:var(--felt-deep);background:#ecc068}
+  .note{font-size:14px;color:rgba(244,234,211,.7)}
+  .hero-phone{flex:0 1 340px;margin:0 auto}
+  .hero-phone .phone{transform:rotate(3deg)}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="../"><span>Il</span> Banco</a>
+      <a class="pill" href="../">Apri l'app</a>
+    </nav>
+    <div class="hero-row">
+      <div class="hero-text">
+        <h1>La cassa della serata a carte, <span>su un telefono solo.</span></h1>
+        <p>Il banchiere segna ricariche e uscite con un tocco. A fine serata si contano le fiches e l'app dice chi paga chi, al centesimo. Niente foglietti, niente calcoli a mente.</p>
+        <div class="cta">
+          <a class="btn gold" href="../">Apri Il Banco</a>
+          <span class="note">Gratis · funziona offline · nessun account</span>
+        </div>
+      </div>
+      <div class="hero-phone">
+        <div class="phone"><img src="game.webp" width="390" height="844" alt="La schermata della partita: una carta per giocatore con quanto ha preso e la fiche per ricaricare"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<style>
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:40px}
+  .step{display:flex;flex-direction:column;gap:18px}
+  .step .phone{border-radius:38px;padding:10px;max-width:300px;width:100%;background:var(--felt-deep);box-shadow:0 24px 40px -24px rgba(42,10,14,.8)}
+  .step .phone img{aspect-ratio:390/700;object-fit:cover;object-position:top;border-radius:29px 29px 22px 22px}
+  .step-head{display:flex;gap:18px;align-items:baseline}
+  .num{font-family:var(--display);font-size:44px;line-height:1;color:var(--red)}
+  .step h3{font-size:26px;line-height:1.1;margin-bottom:6px}
+  .step p{margin:0;font-size:16px;color:#4a3b2a}
+</style>
+<section class="paper">
+  <div class="wrap">
+    <h2>Tre schermate, tutta la serata</h2>
+    <p class="lead">Prima si decide quanto vale una fiche, poi si gioca, poi si fanno i conti. I conti si vedono in fiches o in euro, e si può cambiare quando si vuole.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="phone"><img src="setup.webp" width="390" height="844" loading="lazy" alt="Schermata di preparazione con valore della fiche, fiches iniziali, ricarica e giocatori"></div>
+        <div class="step-head"><span class="num">1</span><div><h3>Preparazione</h3><p>Quanto vale una fiche, con quante si parte, quante ne dà una ricarica. Poi i nomi dei giocatori.</p></div></div>
+      </div>
+      <div class="step">
+        <div class="phone"><img src="game.webp" width="390" height="844" loading="lazy" alt="Schermata della partita con le carte dei giocatori"></div>
+        <div class="step-head"><span class="num">2</span><div><h3>Partita</h3><p>Una carta per giocatore. Un tocco sulla fiche rossa segna una ricarica; con Altro si restituisce o si esce dal tavolo.</p></div></div>
+      </div>
+      <div class="step">
+        <div class="phone"><img src="end.webp" width="390" height="844" loading="lazy" alt="Schermata di fine serata con il timbro I conti tornano e chi paga chi"></div>
+        <div class="step-head"><span class="num">3</span><div><h3>Fine serata</h3><p>Si scrive quante fiches ha ciascuno. Se i conti tornano, esce chi paga chi in euro, pronto da condividere.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+  .feat{background:rgba(244,234,211,.06);border:1.5px solid rgba(224,176,79,.3);border-radius:18px;padding:24px}
+  .feat i{display:block;width:40px;height:40px;border-radius:50%;background:var(--red);border:3px dashed var(--paper);margin-bottom:16px}
+  .feat h3{font-size:24px;line-height:1.15;margin-bottom:8px}
+  .feat p{margin:0;font-size:16px;color:rgba(244,234,211,.8)}
+</style>
+<section>
+  <div class="wrap">
+    <h2 style="margin-bottom:48px">Pensata per come si gioca davvero</h2>
+    <div class="feats">
+      <div class="feat"><i aria-hidden="true"></i><h3>Fiches o euro</h3><p>Un interruttore in alto cambia l’unità dei conti in qualsiasi momento, anche a metà partita.</p></div>
+      <div class="feat"><i aria-hidden="true"></i><h3>Pochi pagamenti</h3><p>A fine serata dice chi paga chi con meno passaggi di soldi possibile, invece di tutti contro tutti.</p></div>
+      <div class="feat"><i aria-hidden="true"></i><h3>Correggi</h3><p>Un tocco sbagliato si toglie subito. Il registro tiene ogni operazione con l’orario.</p></div>
+      <div class="feat"><i aria-hidden="true"></i><h3>Chi arriva e chi va</h3><p>Si entra a partita iniziata, e chi esce prima vede subito il suo saldo.</p></div>
+      <div class="feat"><i aria-hidden="true"></i><h3>Controllo dei conti</h3><p>Se le fiches contate non tornano con quelle prese, l’app dice quanto manca prima di fare i conti.</p></div>
+      <div class="feat"><i aria-hidden="true"></i><h3>Funziona offline</h3><p>Nessuna connessione al tavolo, nessun account. Lo schermo resta acceso durante la partita.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .installs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+  .inst{background:#fffaf0;border:1.5px solid var(--rule);border-radius:18px;padding:28px}
+  .inst h3{font-size:28px;margin-bottom:16px}
+  .inst ol{list-style:none;margin:0;padding:0;counter-reset:s}
+  .inst li{counter-increment:s;display:flex;gap:14px;padding:10px 0;border-top:1.5px dashed var(--rule)}
+  .inst li::before{content:counter(s);font-weight:700;color:var(--red)}
+  .dark{background:var(--felt);color:var(--paper)}
+  .dark:hover{color:var(--paper);background:var(--felt-hi)}
+  .url{font-size:15px;color:var(--ink-soft)}
+</style>
+<section class="paper">
+  <div class="wrap">
+    <h2>Mettila sul telefono del banchiere</h2>
+    <p class="lead" style="margin-bottom:40px">Si installa dal browser, senza store. Fallo a casa con internet: dopo la prima apertura funziona anche in modalità aereo.</p>
+    <div class="installs">
+      <div class="inst"><h3>iPhone</h3><ol>
+        <li>Apri il link in Safari.</li>
+        <li>Tocca Condividi, poi «Aggiungi alla schermata Home».</li>
+        <li>Aprila una volta dall'icona.</li></ol></div>
+      <div class="inst"><h3>Android</h3><ol>
+        <li>Apri il link in Chrome.</li>
+        <li>Menu ⋮, poi «Installa app».</li>
+        <li>Aprila una volta dall'icona.</li></ol></div>
+    </div>
+    <div class="cta" style="margin-top:40px">
+      <a class="btn dark" href="../">Apri Il Banco</a>
+      <span class="url">xbit18.github.io/cassa</span>
+    </div>
+  </div>
+</section>
+
+<footer style="background:var(--felt-deep);padding:36px 24px;font-size:14px;color:rgba(244,234,211,.65)">
+  <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px">
+    <span>I dati restano sul telefono: nessun server, nessun account.</span>
+    <a href="https://github.com/xbit18/cassa">Il codice è su GitHub</a>
+  </div>
+</footer>
+
+</body>
+</html>
