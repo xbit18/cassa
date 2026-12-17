@@ -18,9 +18,10 @@ Aprila una volta dall'icona: da quel momento va anche in modalità aereo.
 - Se modifichi i file, cambia `VERSION` in `sw.js` così il telefono scarica la versione nuova.
 
 ## Funzioni
-- Ricarica con un tocco sulla fiche, importo libero con "Altro".
-- "Restituisce": chi ha ricaricato e poi recupera può rendere al banco fino alle ricariche ancora aperte.
-- Uscita anticipata con saldo immediato, ingresso a partita in corso, annulla dell'ultima operazione.
-- A fine serata: controllo che le fiches corrispondano a quanto entrato in cassa, saldi e pagamenti minimi.
+- All'inizio si imposta quanto vale una fiche, con quante si parte e quante ne dà una ricarica.
+- Interruttore **Fiches / €** in alto: i conti si vedono in fiches o in euro, e si può cambiare in qualsiasi momento.
+- Ricarica con un tocco sulla fiche. Con "⋯ Altro": ricarica di un altro importo, restituzione (fino alle ricariche ancora aperte) e uscita dal tavolo.
+- Uscita anticipata con saldo immediato, ingresso a partita in corso, "Correggi" per togliere l'ultima operazione.
+- A fine serata si scrive quante fiches ha ciascuno: l'app controlla che i conti tornino e dice chi paga chi, in euro.
 
 Font: Gloock e Courier Prime (SIL Open Font License), inclusi in `fonts/` per l'uso offline.
