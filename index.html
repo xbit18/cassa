@@ -3,153 +3,261 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f3d2e">
+<meta name="theme-color" content="#2a0a0e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Cassa">
-<title>Cassa – serata a carte</title>
+<meta name="apple-mobile-web-app-title" content="Il Banco">
+<title>Il Banco – registro della serata</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preload" href="fonts/gloock.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/courier-prime-400.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+  @font-face{font-family:"Gloock";src:url(fonts/gloock.woff2) format("woff2");font-display:swap}
+  @font-face{font-family:"Courier Prime";src:url(fonts/courier-prime-400.woff2) format("woff2");font-weight:400;font-display:swap}
+  @font-face{font-family:"Courier Prime";src:url(fonts/courier-prime-700.woff2) format("woff2");font-weight:700;font-display:swap}
+
   :root{
-    --bg:#0f3d2e; --bg2:#14513c; --card:#fbf8f1; --ink:#1d1d1b; --muted:#6b6b63;
-    --red:#b3261e; --green:#1e7a46; --gold:#c9a227; --line:#e4dfd2;
+    --felt:#4a0f16; --felt-deep:#2a0a0e; --felt-hi:#6b1720;
+    --paper:#f4ead3; --paper-2:#eadcbc; --rule:#d8c69c;
+    --ink:#22170f; --ink-soft:#6e5c44;
+    --gold:#e0b04f; --gold-deep:#a87a22;
+    --red:#c0301f; --green:#2d6a3b; --black:#1b1b1b;
+    --display:"Gloock", "Didot", Georgia, serif;
+    --type:"Courier Prime", "Courier New", monospace;
+    --radius:16px;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-  body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-  header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;color:#fff}
-  header h1{font-size:20px;margin:0;letter-spacing:.3px}
-  header h1 span{color:var(--gold)}
-  main{padding:0 12px 120px;max-width:720px;margin:0 auto}
-  .card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
-  h2{font-size:17px;margin:0 0 10px}
-  label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
-  input{width:100%;font-size:18px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
-  .row{display:flex;gap:8px;align-items:center}
+  html{background:var(--felt-deep)}
+  body{
+    margin:0;min-height:100vh;color:var(--ink);font:16px/1.45 var(--type);
+    padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,.07), transparent 60%),
+      radial-gradient(140% 100% at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%),
+      repeating-linear-gradient(45deg, rgba(224,176,79,.045) 0 2px, transparent 2px 22px),
+      repeating-linear-gradient(-45deg, rgba(224,176,79,.045) 0 2px, transparent 2px 22px),
+      linear-gradient(var(--felt), var(--felt-deep));
+    background-attachment:fixed;
+  }
+
+  /* ---------- header ---------- */
+  header{display:flex;align-items:flex-end;justify-content:space-between;padding:18px 18px 10px;max-width:760px;margin:0 auto}
+  .brand h1{font:400 38px/1 var(--display);margin:0;color:var(--gold);letter-spacing:.5px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+  .brand h1 em{font-style:normal;color:var(--paper)}
+  .brand p{margin:4px 0 0;color:rgba(244,234,211,.6);font-size:12px;letter-spacing:2px;text-transform:uppercase}
+  main{padding:0 14px 130px;max-width:760px;margin:0 auto}
+
+  /* ---------- paper ---------- */
+  .paper{
+    background:
+      linear-gradient(transparent 0 0),
+      repeating-linear-gradient(transparent 0 31px, rgba(110,92,68,.12) 31px 32px),
+      var(--paper);
+    border-radius:var(--radius);padding:16px;margin-bottom:14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.4) inset, 0 10px 24px -12px rgba(0,0,0,.7);
+    position:relative;
+  }
+  .paper h2{font:400 24px/1.1 var(--display);margin:0 0 10px}
+  label{display:block;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-soft);margin:12px 0 4px}
+  input{
+    width:100%;font:700 20px var(--type);color:var(--ink);padding:8px 2px;border:0;
+    border-bottom:2px dashed var(--ink-soft);background:transparent;border-radius:0;outline:none;
+  }
+  input:focus{border-bottom-color:var(--red)}
+  .row{display:flex;gap:12px;align-items:flex-end}
   .row > *{flex:1}
-  button{font:inherit;border:0;border-radius:10px;padding:12px 14px;font-weight:600;cursor:pointer}
-  .btn{background:var(--bg2);color:#fff}
-  .btn.gold{background:var(--gold);color:#1d1d1b}
-  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-  .btn.red{background:var(--red);color:#fff}
-  .btn.small{padding:8px 10px;font-size:14px}
+
+  /* ---------- buttons ---------- */
+  button{font:700 15px var(--type);letter-spacing:.5px;border:0;cursor:pointer;color:inherit;background:none}
+  .btn{padding:14px 16px;border-radius:12px;background:var(--ink);color:var(--paper);text-transform:uppercase;transition:transform .12s}
+  .btn:active{transform:translateY(2px)}
+  .btn.gold{background:linear-gradient(180deg,#f0c766,var(--gold) 55%,var(--gold-deep));color:var(--felt-deep);box-shadow:0 3px 0 #6d4c12}
+  .btn.red{background:var(--red);color:var(--paper)}
+  .btn.line{background:transparent;color:var(--paper);border:1.5px solid rgba(244,234,211,.4)}
+  .btn.ink-line{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
   .btn.block{width:100%}
-  header .btn.ghost{color:#fff;border-color:rgba(255,255,255,.35)}
-  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-  .chip{background:#efe9da;border-radius:999px;padding:6px 6px 6px 12px;display:flex;align-items:center;gap:6px}
-  .chip button{background:transparent;padding:2px 8px;color:var(--red);font-size:18px;line-height:1}
-  .players{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-  .p{background:var(--card);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
-  .p.left{opacity:.55}
-  .p .name{font-weight:700;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .p .meta{font-size:13px;color:var(--muted)}
-  .p .meta b{color:var(--ink);font-size:16px}
-  .p .plus{font-size:22px;padding:16px 8px;background:var(--bg2);color:#fff}
-  .p .plus:active{transform:scale(.97)}
-  .p .tools{display:flex;gap:6px}
-  .p .tools button{flex:1}
-  .totals{display:flex;justify-content:space-between;color:#fff;padding:4px 4px 12px;font-size:14px}
-  .totals b{font-size:18px;color:var(--gold)}
-  .log{max-height:260px;overflow:auto;font-size:14px}
-  .log div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
-  .log time{color:var(--muted);margin-right:8px;font-variant-numeric:tabular-nums}
-  .bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(15,61,46,.96);display:flex;gap:8px;max-width:720px;margin:0 auto}
+  .link{padding:6px 2px;color:var(--ink-soft);font-size:13px;text-transform:uppercase;letter-spacing:1px;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px}
+  .link:active{color:var(--red)}
+  header .btn.line{padding:8px 12px;font-size:12px}
+
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .tag{display:flex;align-items:center;gap:4px;padding:6px 6px 6px 12px;border:1.5px solid var(--ink);border-radius:999px;font-weight:700;background:rgba(255,255,255,.35)}
+  .tag button{color:var(--red);font-size:20px;line-height:1;padding:0 6px}
+
+  /* ---------- ledger strip ---------- */
+  .tape{display:grid;grid-template-columns:repeat(3,1fr);background:var(--paper);border-radius:12px;margin-bottom:16px;overflow:hidden;
+        box-shadow:0 10px 24px -12px rgba(0,0,0,.7);
+        -webkit-mask:radial-gradient(circle 6px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat, radial-gradient(circle 6px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;
+                mask:radial-gradient(circle 6px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat, radial-gradient(circle 6px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat}
+  .tape div{padding:10px 12px;border-left:2px dashed var(--rule)}
+  .tape div:first-child{border-left:0}
+  .tape small{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-soft)}
+  .tape b{font-size:19px}
+
+  /* ---------- player cards ---------- */
+  .deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px}
+  .card{
+    position:relative;background:var(--paper);border-radius:14px;padding:30px 14px 14px;
+    box-shadow:0 1px 0 rgba(255,255,255,.5) inset, 0 12px 22px -12px rgba(0,0,0,.85);
+    display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+  }
+  .card::before{content:"";position:absolute;inset:6px;border:1.5px solid var(--rule);border-radius:10px;pointer-events:none}
+  .idx{position:absolute;top:8px;left:12px;font:400 20px/0.95 var(--display);text-align:center}
+  .idx.br{top:auto;left:auto;bottom:8px;right:12px;transform:rotate(180deg)}
+  .idx span{display:block;font-size:16px}
+  .red-suit{color:var(--red)} .black-suit{color:var(--black)}
+  .card .name{font:400 24px/1.05 var(--display);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 18px}
+  .card .owed{font-size:12px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:1px}
+  .card .owed b{display:block;font-size:22px;color:var(--ink);letter-spacing:0;text-transform:none}
+  .card .owed b.bump{animation:bump .45s ease}
+  .card .sub{font-size:12px;color:var(--ink-soft);min-height:18px}
+  .card .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+  .card.out{opacity:.62;filter:saturate(.4)}
+  .card.out .stamp-out{position:absolute;top:44%;left:50%;transform:translate(-50%,-50%) rotate(-14deg);
+     font:700 18px var(--type);letter-spacing:3px;color:var(--red);border:2.5px solid var(--red);padding:2px 10px;border-radius:6px;background:rgba(244,234,211,.7)}
+
+  /* the chip */
+  .chip{
+    width:92px;height:92px;border-radius:50%;margin:6px 0 4px;position:relative;
+    background:
+      radial-gradient(circle at 50% 50%, var(--red) 0 54%, transparent 55%),
+      repeating-conic-gradient(var(--paper) 0 15deg, var(--red) 15deg 45deg);
+    box-shadow:0 0 0 3px var(--red), 0 6px 0 #6e140c, 0 10px 14px rgba(0,0,0,.45);
+    color:var(--paper);display:grid;place-items:center;transition:transform .1s;
+  }
+  .chip::after{content:"";position:absolute;inset:22px;border-radius:50%;border:1.5px dashed rgba(244,234,211,.75)}
+  .chip span{font:400 22px/1 var(--display);position:relative;z-index:1}
+  .chip span i{font:700 14px var(--type);font-style:normal;margin-left:1px;vertical-align:4px}
+  .chip:active{transform:translateY(4px);box-shadow:0 0 0 3px var(--red), 0 2px 0 #6e140c, 0 4px 8px rgba(0,0,0,.45)}
+  .chip.flip{animation:flip .5s ease}
+
+  /* deal animation (first view only) */
+  .deal .card{animation:deal .55s cubic-bezier(.2,.9,.25,1.15) both}
+  @keyframes deal{from{opacity:0;transform:translate(-30px,-60px) rotate(-14deg) scale(.9)}to{opacity:1;transform:none}}
+  @keyframes flip{0%{transform:rotateY(0)}50%{transform:rotateY(180deg) scale(1.08)}100%{transform:rotateY(360deg)}}
+  @keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.25);color:var(--red)}100%{transform:scale(1)}}
+  .rise{animation:rise .6s ease both}
+  @keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+  /* ---------- ledger log ---------- */
+  .log{max-height:280px;overflow:auto;font-size:14px}
+  .log div{display:grid;grid-template-columns:auto 1fr auto;gap:10px;line-height:32px}
+  .log time{color:var(--ink-soft)}
+  .log .neg{color:var(--green)}
+  .muted{color:var(--ink-soft);font-size:14px}
+
+  /* ---------- bottom bar ---------- */
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:5;
+       padding:12px 14px calc(12px + env(safe-area-inset-bottom));
+       background:linear-gradient(transparent, rgba(20,4,6,.92) 30%);}
+  .bar .in{display:flex;gap:10px;max-width:760px;margin:0 auto}
   .bar button{flex:1}
+
+  /* ---------- end ---------- */
   table{width:100%;border-collapse:collapse;font-size:15px}
-  td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
-  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  td,th{padding:6px 2px;text-align:left;line-height:20px}
+  th{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--ink-soft);font-weight:400}
+  td.num,th.num{text-align:right}
   .pos{color:var(--green);font-weight:700}
   .neg{color:var(--red);font-weight:700}
-  .warn{background:#fdecea;color:var(--red);border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:600}
-  .ok{background:#e6f4ea;color:var(--green);border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:600}
-  .pay{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:17px}
-  .muted{color:var(--muted);font-size:14px}
+  .pay{display:flex;justify-content:space-between;align-items:baseline;padding:4px 0;font-size:17px;line-height:24px;border-bottom:1.5px dashed var(--rule)}
+  .pay span{font-family:var(--display);font-size:20px}
+  .stamp{display:inline-block;margin:14px 0 4px;padding:6px 14px;border:3px double currentColor;border-radius:8px;
+         font:700 15px/1.25 var(--type);letter-spacing:2px;text-transform:uppercase;transform:rotate(-4deg);
+         animation:stamp .45s cubic-bezier(.3,1.6,.5,1) both}
+  .stamp.ok{color:var(--green)} .stamp.ko{color:var(--red)}
+  .stamp small{display:block;letter-spacing:.5px;text-transform:none;font-weight:400;font-size:13px}
+  @keyframes stamp{from{opacity:0;transform:rotate(-4deg) scale(2.2)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
+
   .hidden{display:none!important}
-  dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,420px);background:var(--card)}
-  dialog::backdrop{background:rgba(0,0,0,.5)}
-  dialog h3{margin:0 0 6px}
-  dialog .row{margin-top:14px}
+  dialog{border:0;border-radius:var(--radius);padding:20px;width:min(92vw,420px);background:var(--paper);color:var(--ink);
+         box-shadow:0 24px 60px rgba(0,0,0,.6)}
+  dialog[open]{animation:rise .3s ease}
+  dialog::backdrop{background:rgba(20,4,6,.7)}
+  dialog h3{font:400 26px/1.1 var(--display);margin:0 0 8px}
+  dialog .row{margin-top:18px}
+  @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <h1>🂡 Cassa <span>serata</span></h1>
-  <button id="btnMenu" class="btn ghost small hidden">Nuova serata</button>
+  <div class="brand"><h1>Il <em>Banco</em></h1><p id="subtitle">registro della serata</p></div>
+  <button id="btnMenu" class="btn line hidden">Nuova serata</button>
 </header>
 
 <main>
   <!-- SETUP -->
   <section id="vSetup" class="hidden">
-    <div class="card">
-      <h2>Regole della serata</h2>
+    <div class="paper rise">
+      <h2>Le regole</h2>
       <div class="row">
-        <div><label for="inBudget">Budget iniziale (€)</label><input id="inBudget" inputmode="decimal" value="20"></div>
-        <div><label for="inRebuy">Ricarica (€)</label><input id="inRebuy" inputmode="decimal" value="5"></div>
+        <div><label for="inBudget">Budget iniziale €</label><input id="inBudget" inputmode="decimal" value="20"></div>
+        <div><label for="inRebuy">Ricarica €</label><input id="inRebuy" inputmode="decimal" value="5"></div>
       </div>
     </div>
-    <div class="card">
-      <h2>Giocatori</h2>
+    <div class="paper rise" style="animation-delay:.08s">
+      <h2>Al tavolo</h2>
       <div class="row">
-        <input id="inName" placeholder="Nome" autocomplete="off" enterkeyhint="done">
+        <input id="inName" placeholder="Nome giocatore" autocomplete="off" enterkeyhint="done">
         <button id="btnAdd" class="btn" style="flex:0 0 auto">Aggiungi</button>
       </div>
-      <div id="setupChips" class="chips"></div>
+      <div id="setupTags" class="tags"></div>
     </div>
-    <button id="btnStart" class="btn gold block">Inizia la serata</button>
+    <button id="btnStart" class="btn gold block rise" style="animation-delay:.16s">Distribuisci le fiches</button>
   </section>
 
   <!-- GAME -->
   <section id="vGame" class="hidden">
-    <div class="totals">
-      <span>In cassa<br><b id="tIn">0</b></span>
-      <span>Ricariche<br><b id="tRebuys">0</b></span>
-      <span>Al tavolo<br><b id="tTable">0</b></span>
+    <div class="tape">
+      <div><small>In cassa</small><b id="tIn">0</b></div>
+      <div><small>Ricariche</small><b id="tRebuys">0</b></div>
+      <div><small>Al tavolo</small><b id="tTable">0</b></div>
     </div>
-    <div id="playersGrid" class="players"></div>
-    <div class="card" style="margin-top:12px">
-      <div class="row" style="justify-content:space-between">
-        <h2 style="margin:0">Storico</h2>
-        <button id="btnAddLate" class="btn ghost small" style="flex:0 0 auto">+ giocatore</button>
+    <div id="deck" class="deck"></div>
+    <div class="paper" style="margin-top:16px">
+      <div class="row" style="align-items:center">
+        <h2 style="margin:0">Il registro</h2>
+        <button id="btnAddLate" class="link" style="flex:0 0 auto">+ giocatore</button>
       </div>
-      <div id="log" class="log" style="margin-top:8px"></div>
+      <div id="log" class="log"></div>
     </div>
   </section>
 
   <!-- END -->
   <section id="vEnd" class="hidden">
-    <div class="card">
-      <h2>Conta le fiches</h2>
-      <p class="muted" style="margin-top:0">Inserisci il valore in € delle fiches rimaste a ciascuno.</p>
+    <div class="paper rise">
+      <h2>Si contano le fiches</h2>
+      <p class="muted" style="margin:0">Valore in € delle fiches rimaste a ciascuno.</p>
       <div id="endInputs"></div>
       <div id="checkBox"></div>
     </div>
-    <div id="resultCard" class="card hidden">
-      <h2>Saldi</h2>
+    <div id="resultCard" class="paper hidden">
+      <h2>I saldi</h2>
       <table id="resTable"></table>
-      <h2 style="margin-top:16px">Chi paga chi</h2>
+      <h2 style="margin-top:18px">Chi paga chi</h2>
       <div id="payList"></div>
-      <button id="btnShare" class="btn gold block" style="margin-top:14px">Condividi riepilogo</button>
+      <button id="btnShare" class="btn gold block" style="margin-top:16px">Condividi riepilogo</button>
     </div>
   </section>
 </main>
 
-<div id="barGame" class="bar hidden">
-  <button id="btnUndo" class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.35)">↶ Annulla</button>
+<div id="barGame" class="bar hidden"><div class="in">
+  <button id="btnUndo" class="btn line">↶ Annulla</button>
   <button id="btnEnd" class="btn gold">Fine serata</button>
-</div>
-<div id="barEnd" class="bar hidden">
-  <button id="btnBack" class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.35)">← Torna al gioco</button>
-</div>
+</div></div>
+<div id="barEnd" class="bar hidden"><div class="in">
+  <button id="btnBack" class="btn line">← Torna al tavolo</button>
+</div></div>
 
 <dialog id="dlg">
   <h3 id="dlgTitle"></h3>
-  <p id="dlgText" class="muted"></p>
+  <p id="dlgText" class="muted" style="margin:0"></p>
   <input id="dlgInput" inputmode="decimal" class="hidden">
   <div class="row">
-    <button id="dlgCancel" class="btn ghost">Annulla</button>
+    <button id="dlgCancel" class="btn ink-line">Annulla</button>
     <button id="dlgOk" class="btn">OK</button>
   </div>
 </dialog>
@@ -157,14 +265,17 @@
 <script>
 (() => {
   const KEY = 'cassa-serata-v1';
+  const SUITS = [['♠','black-suit'],['♥','red-suit'],['♣','black-suit'],['♦','red-suit']];
   const $ = id => document.getElementById(id);
   const fmt = c => new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(c/100);
+  const short = c => (c % 100 === 0 ? (c/100) : (c/100).toFixed(2).replace('.', ',')) + '€';
   const fmtSigned = c => (c > 0 ? '+' : '') + fmt(c);
   const toCents = s => {
     if (s == null) return NaN;
     const n = parseFloat(String(s).trim().replace(/\s|€/g,'').replace(',', '.'));
     return Number.isFinite(n) ? Math.round(n*100) : NaN;
   };
+  const toField = c => String(c/100).replace('.', ',');
   const hhmm = t => new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
   const uid = () => Math.random().toString(36).slice(2,9);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -174,7 +285,7 @@
   function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
 
-  // ---------- dialog helpers ----------
+  // ---------- dialog ----------
   function ask({title, text='', input=false, value='', ok='OK', danger=false}){
     return new Promise(res => {
       const d = $('dlg');
@@ -191,22 +302,28 @@
       $('dlgCancel').onclick = () => done(null);
       inp.onkeydown = e => { if (e.key === 'Enter') done(inp.value); };
       d.showModal();
-      if (input) setTimeout(() => { inp.focus(); inp.select(); }, 50);
+      if (input) setTimeout(() => { inp.focus(); inp.select(); }, 60);
     });
   }
 
   // ---------- derived ----------
   const player = id => S.players.find(p => p.id === id);
-  const paidIn = id => S.events.filter(e => e.pid === id && (e.type === 'buyin' || e.type === 'rebuy')).reduce((a,e) => a + e.amount, 0);
-  const rebuyCount = id => S.events.filter(e => e.pid === id && e.type === 'rebuy').length;
-  const totalIn = () => S.events.filter(e => e.type === 'buyin' || e.type === 'rebuy').reduce((a,e) => a + e.amount, 0);
-  const totalRebuys = () => S.events.filter(e => e.type === 'rebuy').reduce((a,e) => a + e.amount, 0);
-  const leftOut = () => S.events.filter(e => e.type === 'leave').reduce((a,e) => a + e.amount, 0);
+  const sumOf = (pred) => S.events.filter(pred).reduce((a,e) => a + e.amount, 0);
+  const paidIn = id => sumOf(e => e.pid === id && (e.type === 'buyin' || e.type === 'rebuy')) - sumOf(e => e.pid === id && e.type === 'payback');
+  const initialOf = id => sumOf(e => e.pid === id && e.type === 'buyin');
+  const extraOf = id => paidIn(id) - initialOf(id);          // ricariche ancora "aperte"
+  const totalIn = () => sumOf(e => e.type === 'buyin' || e.type === 'rebuy') - sumOf(e => e.type === 'payback');
+  const totalRebuys = () => sumOf(e => e.type === 'rebuy') - sumOf(e => e.type === 'payback');
+  const leftOut = () => sumOf(e => e.type === 'leave');
+  const suitOf = p => SUITS[S.players.indexOf(p) % 4];
 
   // ---------- render ----------
+  let dealt = false, bumpId = null;
   function render(){
     ['vSetup','vGame','vEnd','barGame','barEnd'].forEach(id => $(id).classList.add('hidden'));
     $('btnMenu').classList.toggle('hidden', S.phase === 'setup');
+    const d = new Date(S.startedAt || Date.now());
+    $('subtitle').textContent = 'registro · ' + d.toLocaleDateString('it-IT',{day:'2-digit',month:'2-digit',year:'numeric'});
     if (S.phase === 'setup') renderSetup();
     if (S.phase === 'game') renderGame();
     if (S.phase === 'end') renderEnd();
@@ -214,12 +331,13 @@
   }
 
   function renderSetup(){
+    dealt = false;
     $('vSetup').classList.remove('hidden');
-    $('inBudget').value = String(S.budget/100).replace('.', ',');
-    $('inRebuy').value = String(S.rebuy/100).replace('.', ',');
-    $('setupChips').innerHTML = S.players.map(p =>
-      `<span class="chip">${esc(p.name)}<button data-rm="${p.id}" aria-label="Rimuovi">×</button></span>`).join('')
-      || '<span class="muted">Nessun giocatore ancora.</span>';
+    $('inBudget').value = toField(S.budget);
+    $('inRebuy').value = toField(S.rebuy);
+    $('setupTags').innerHTML = S.players.map((p,i) =>
+      `<span class="tag"><span class="${SUITS[i%4][1]}">${SUITS[i%4][0]}</span>${esc(p.name)}<button data-rm="${p.id}" aria-label="Rimuovi">×</button></span>`).join('')
+      || '<span class="muted">Ancora nessuno seduto.</span>';
   }
 
   function renderGame(){
@@ -229,78 +347,98 @@
     $('tIn').textContent = fmt(tin);
     $('tRebuys').textContent = fmt(totalRebuys());
     $('tTable').textContent = fmt(tin - leftOut());
-    $('playersGrid').innerHTML = S.players.map(p => {
+    const deck = $('deck');
+    deck.classList.toggle('deal', !dealt);
+    deck.innerHTML = S.players.map((p,i) => {
+      const [sym, cls] = suitOf(p);
+      const ini = esc(p.name.trim().charAt(0).toUpperCase());
+      const idx = `<div class="idx ${cls}">${ini}<span>${sym}</span></div><div class="idx br ${cls}">${ini}<span>${sym}</span></div>`;
+      const delay = dealt ? '' : ` style="animation-delay:${i*90}ms"`;
       const paid = paidIn(p.id);
       if (p.left) {
-        const out = S.finals[p.id] || 0;
-        const net = out - paid;
-        return `<div class="p left">
+        const net = (S.finals[p.id] || 0) - paid;
+        return `<div class="card out"${delay}>${idx}
           <div class="name">${esc(p.name)}</div>
-          <div class="meta">Uscito alle ${hhmm(p.leftAt)}<br>Saldo <b class="${net>=0?'pos':'neg'}">${fmtSigned(net)}</b></div>
-        </div>`;
+          <div class="owed">Saldo<b class="${net>=0?'pos':'neg'}">${fmtSigned(net)}</b></div>
+          <div class="sub">uscito alle ${hhmm(p.leftAt)}</div>
+          <div class="stamp-out">FUORI</div></div>`;
       }
-      return `<div class="p">
+      const extra = extraOf(p.id);
+      return `<div class="card"${delay}>${idx}
         <div class="name">${esc(p.name)}</div>
-        <div class="meta">Preso in tutto <b>${fmt(paid)}</b><br>${rebuyCount(p.id)} ${rebuyCount(p.id)===1?'ricarica':'ricariche'}</div>
-        <button class="plus" data-rebuy="${p.id}">+ ${fmt(S.rebuy)}</button>
-        <div class="tools">
-          <button class="btn ghost small" data-custom="${p.id}">Altro…</button>
-          <button class="btn ghost small" data-leave="${p.id}">Esce</button>
-        </div>
-      </div>`;
+        <div class="owed">Ha preso<b class="${bumpId===p.id?'bump':''}">${fmt(paid)}</b></div>
+        <div class="sub">${extra > 0 ? 'ricariche aperte ' + fmt(extra) : 'solo budget'}</div>
+        <button class="chip" data-rebuy="${p.id}" aria-label="Ricarica ${fmt(S.rebuy)} a ${esc(p.name)}"><span>+${short(S.rebuy).replace('€','')}<i>€</i></span></button>
+        <div class="acts">
+          ${extra > 0 ? `<button class="link" data-payback="${p.id}">Restituisce</button>` : ''}
+          <button class="link" data-custom="${p.id}">Altro</button>
+          <button class="link" data-leave="${p.id}">Esce</button>
+        </div></div>`;
     }).join('');
-    const labels = {buyin:'entra', rebuy:'ricarica', leave:'esce con'};
+    dealt = true;
+    if (bumpId) {
+      const chip = deck.querySelector(`[data-rebuy="${bumpId}"]`);
+      if (chip) chip.classList.add('flip');
+      bumpId = null;
+    }
+    const labels = {buyin:'si siede con', rebuy:'ricarica', payback:'restituisce', leave:'esce con'};
     $('log').innerHTML = S.events.slice().reverse().map(e => {
       const p = player(e.pid);
-      return `<div><span><time>${hhmm(e.t)}</time>${esc(p ? p.name : '?')} ${labels[e.type]}</span><span>${fmt(e.amount)}</span></div>`;
-    }).join('') || '<span class="muted">Ancora niente.</span>';
+      const neg = e.type === 'payback' ? ' class="neg"' : '';
+      return `<div${neg}><time>${hhmm(e.t)}</time><span>${esc(p ? p.name : '?')} ${labels[e.type]}</span><b>${e.type==='payback'?'−':''}${fmt(e.amount)}</b></div>`;
+    }).join('') || '<span class="muted">Pagina bianca.</span>';
   }
 
   function renderEnd(){
     $('vEnd').classList.remove('hidden');
     $('barEnd').classList.remove('hidden');
     const active = S.players.filter(p => !p.left);
-    // keep existing inputs' focus/values: only rebuild if structure changed
     const sig = active.map(p => p.id).join(',');
     const box = $('endInputs');
     if (box.dataset.sig !== sig) {
       box.dataset.sig = sig;
-      box.innerHTML = active.map(p => `
-        <label for="f_${p.id}">${esc(p.name)} <span class="muted">(ha preso ${fmt(paidIn(p.id))})</span></label>
-        <input id="f_${p.id}" data-final="${p.id}" inputmode="decimal" placeholder="0" value="${S.finals[p.id] != null ? String(S.finals[p.id]/100).replace('.', ',') : ''}">`).join('');
+      box.innerHTML = active.map(p => {
+        const [sym, cls] = suitOf(p);
+        return `<label for="f_${p.id}"><span class="${cls}">${sym}</span> ${esc(p.name)} · ha preso ${fmt(paidIn(p.id))}</label>
+        <input id="f_${p.id}" data-final="${p.id}" inputmode="decimal" placeholder="0" value="${S.finals[p.id] != null ? toField(S.finals[p.id]) : ''}">`;
+      }).join('');
     }
     updateCheck();
   }
 
+  let lastState = '';
   function updateCheck(){
     const active = S.players.filter(p => !p.left);
     const missing = active.filter(p => S.finals[p.id] == null || isNaN(S.finals[p.id]));
     const tin = totalIn();
     const declared = S.players.reduce((a,p) => a + (S.finals[p.id] || 0), 0);
     const diff = declared - tin;
-    let html = '';
+    let html = '', state;
     if (missing.length) {
-      html = `<p class="muted">Mancano: ${missing.map(p => esc(p.name)).join(', ')}</p>`;
+      state = 'missing';
+      html = `<p class="muted" style="margin-top:14px">Mancano: ${missing.map(p => esc(p.name)).join(', ')}</p>`;
       $('resultCard').classList.add('hidden');
     } else if (diff !== 0) {
-      html = `<div class="warn">I conti non tornano: in cassa sono entrati ${fmt(tin)}, le fiches valgono ${fmt(declared)} (${diff>0?'ci sono':'mancano'} ${fmt(Math.abs(diff))}).
-        <br><span style="font-weight:400">Ricontate le fiches o controllate lo storico. Se non salta fuori:</span></div>
-        <button id="btnForce" class="btn ghost block">Dividi la differenza tra tutti e calcola</button>`;
+      state = 'ko' + diff + S.forceSplit;
+      html = `<div class="stamp ko">I conti non tornano<small>Entrati ${fmt(tin)} · fiches ${fmt(declared)} · ${diff>0?'avanzano':'mancano'} ${fmt(Math.abs(diff))}</small></div>
+        <p class="muted">Ricontate le fiches o controllate il registro. Se non salta fuori niente:</p>
+        <button id="btnForce" class="btn ink-line block">Dividi la differenza tra tutti</button>`;
       $('resultCard').classList.toggle('hidden', !S.forceSplit);
       if (S.forceSplit) showResults(diff);
     } else {
-      html = `<div class="ok">✓ I conti tornano: ${fmt(tin)} entrati, ${fmt(declared)} in fiches.</div>`;
+      state = 'ok';
+      html = `<div class="stamp ok">I conti tornano<small>${fmt(tin)} entrati = ${fmt(declared)} in fiches</small></div>`;
       S.forceSplit = false;
       showResults(0);
       $('resultCard').classList.remove('hidden');
     }
-    $('checkBox').innerHTML = html;
+    // re-stamp only when the verdict changes
+    if (state !== lastState) { $('checkBox').innerHTML = html; lastState = state; }
     save();
   }
 
   function balances(diff){
     const n = S.players.length;
-    // distribute the discrepancy equally (in cents), remainder to first players
     const base = Math.trunc(diff / n), rem = diff - base*n;
     return S.players.map((p,i) => {
       const adj = base + (i < Math.abs(rem) ? Math.sign(rem) : 0);
@@ -326,14 +464,14 @@
   function showResults(diff){
     const rows = balances(diff);
     $('resTable').innerHTML = `<tr><th>Giocatore</th><th class="num">Preso</th><th class="num">Fiches</th><th class="num">Saldo</th></tr>` +
-      rows.map(r => `<tr><td>${esc(r.p.name)}</td><td class="num">${fmt(r.paid)}</td><td class="num">${fmt(r.out)}</td>
-        <td class="num ${r.net>0?'pos':r.net<0?'neg':''}">${fmtSigned(r.net)}</td></tr>`).join('');
+      rows.map(r => { const [sym, cls] = suitOf(r.p); return `<tr><td><span class="${cls}">${sym}</span> ${esc(r.p.name)}</td><td class="num">${fmt(r.paid)}</td><td class="num">${fmt(r.out)}</td>
+        <td class="num ${r.net>0?'pos':r.net<0?'neg':''}">${fmtSigned(r.net)}</td></tr>`; }).join('');
     const pays = settle(rows);
     $('payList').innerHTML = pays.length
       ? pays.map(x => `<div class="pay"><span>${esc(x.from)} → ${esc(x.to)}</span><b>${fmt(x.v)}</b></div>`).join('')
-      : '<p class="muted">Nessuno deve niente a nessuno. Pari!</p>';
+      : '<p class="muted">Tutti pari, nessuno deve niente.</p>';
     const d = new Date(S.startedAt || Date.now()).toLocaleDateString('it-IT');
-    lastSummary = `🂡 Serata a carte del ${d}\n` +
+    lastSummary = `🂡 Il Banco · serata del ${d}\n` +
       (diff ? `(differenza di ${fmt(Math.abs(diff))} divisa tra tutti)\n` : '') +
       `\nSaldi:\n` + rows.map(r => `• ${r.p.name}: ${fmtSigned(r.net)}`).join('\n') +
       `\n\nPagamenti:\n` + (pays.length ? pays.map(x => `• ${x.from} → ${x.to}: ${fmt(x.v)}`).join('\n') : '• nessuno');
@@ -346,7 +484,7 @@
     name = (name || '').trim();
     if (!name) return;
     if (S.players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
-      await ask({title:'Nome già presente', text:'Usa un nome diverso (es. aggiungi l\'iniziale del cognome).'}); return;
+      await ask({title:'Nome già al tavolo', text:'Usa un nome diverso (es. aggiungi l\'iniziale del cognome).'}); return;
     }
     const p = {id:uid(), name, left:false};
     S.players.push(p);
@@ -358,20 +496,28 @@
     const t = e.target.closest('button'); if (!t) return;
     const d = t.dataset;
     if (d.rm) { S.players = S.players.filter(p => p.id !== d.rm); render(); }
-    else if (d.rebuy) { addEvent('rebuy', d.rebuy, S.rebuy); if (navigator.vibrate) navigator.vibrate(30); render(); }
+    else if (d.rebuy) { addEvent('rebuy', d.rebuy, S.rebuy); bumpId = d.rebuy; if (navigator.vibrate) navigator.vibrate(30); render(); }
     else if (d.custom) {
-      const v = await ask({title:`Ricarica per ${player(d.custom).name}`, text:'Importo in €', input:true, value:String(S.rebuy/100).replace('.', ',')});
-      const c = toCents(v); if (c > 0) { addEvent('rebuy', d.custom, c); render(); }
+      const v = await ask({title:`Ricarica · ${player(d.custom).name}`, text:'Importo in €', input:true, value:toField(S.rebuy)});
+      const c = toCents(v); if (c > 0) { addEvent('rebuy', d.custom, c); bumpId = d.custom; render(); }
+    }
+    else if (d.payback) {
+      const p = player(d.payback), max = extraOf(p.id);
+      const v = await ask({title:`${p.name} restituisce`, text:`Quanto rende al banco? Al massimo ${fmt(max)}, cioè le ricariche ancora aperte.`, input:true, value:toField(Math.min(S.rebuy, max)), ok:'Restituisci'});
+      if (v == null) return;
+      const c = toCents(v);
+      if (!(c > 0) || c > max) { await ask({title:'Importo non valido', text:`Deve essere tra 0 e ${fmt(max)}.`}); return; }
+      addEvent('payback', p.id, c); bumpId = null; render();
     }
     else if (d.leave) {
       const p = player(d.leave);
-      const v = await ask({title:`${p.name} va via`, text:`Valore in € delle fiches che gli restano (ha preso ${fmt(paidIn(p.id))}).`, input:true, value:'', ok:'Conferma'});
+      const v = await ask({title:`${p.name} si alza`, text:`Valore in € delle fiches che gli restano (ha preso ${fmt(paidIn(p.id))}).`, input:true, value:'', ok:'Conferma'});
       const c = toCents(v); if (isNaN(c) || c < 0) return;
       p.left = true; p.leftAt = Date.now(); S.finals[p.id] = c; addEvent('leave', p.id, c);
       const net = c - paidIn(p.id);
       render();
       await ask({title:`Saldo di ${p.name}: ${fmtSigned(net)}`,
-        text: net < 0 ? `Deve ${fmt(-net)}. Può lasciarli al banco o mandarli dopo (PayPal ecc.): l'app li conteggia comunque nei pagamenti finali.`
+        text: net < 0 ? `Deve ${fmt(-net)}. Può lasciarli al banco o mandarli dopo con PayPal: l'app li conta comunque nei pagamenti finali.`
             : net > 0 ? `Deve ricevere ${fmt(net)}: li avrà nei pagamenti di fine serata.` : 'Esce in pari.'});
     }
   });
@@ -387,11 +533,11 @@
     if (S.players.length < 2) { await ask({title:'Servono almeno 2 giocatori'}); return; }
     S.budget = b; S.rebuy = r; S.phase = 'game'; S.startedAt = Date.now(); S.events = []; S.finals = {};
     S.players.forEach(p => { p.left = false; addEvent('buyin', p.id, b, true); });
-    keepAwake(); render();
+    dealt = false; keepAwake(); render();
   };
 
   $('btnAddLate').onclick = async () => {
-    const v = await ask({title:'Nuovo giocatore', text:`Entra con il budget iniziale (${fmt(S.budget)}).`, input:true, ok:'Aggiungi'});
+    const v = await ask({title:'Nuovo giocatore', text:`Si siede con il budget iniziale (${fmt(S.budget)}).`, input:true, ok:'Aggiungi'});
     if (v) addPlayer(v, true);
   };
 
@@ -399,7 +545,9 @@
     const e = S.events[S.events.length-1];
     if (!e || e.init) { await ask({title:'Niente da annullare'}); return; }
     const p = player(e.pid);
-    const what = e.type === 'rebuy' ? `ricarica di ${fmt(e.amount)} a ${p.name}` : e.type === 'leave' ? `uscita di ${p.name}` : `ingresso di ${p.name}`;
+    const what = e.type === 'rebuy' ? `ricarica di ${fmt(e.amount)} a ${p.name}`
+      : e.type === 'payback' ? `restituzione di ${fmt(e.amount)} da ${p.name}`
+      : e.type === 'leave' ? `uscita di ${p.name}` : `ingresso di ${p.name}`;
     if (!await ask({title:'Annullare?', text:`Ultima operazione: ${what} (${hhmm(e.t)}).`, ok:'Annulla operazione', danger:true})) return;
     S.events.pop();
     if (e.type === 'leave') { p.left = false; delete p.leftAt; delete S.finals[p.id]; }
@@ -407,7 +555,7 @@
     render();
   };
 
-  $('btnEnd').onclick = () => { S.phase = 'end'; S.forceSplit = false; render(); };
+  $('btnEnd').onclick = () => { S.phase = 'end'; S.forceSplit = false; lastState = ''; render(); };
   $('btnBack').onclick = () => { S.phase = 'game'; render(); };
 
   document.addEventListener('input', e => {
@@ -420,22 +568,20 @@
   $('checkBox').addEventListener('click', e => { if (e.target.id === 'btnForce') { S.forceSplit = true; updateCheck(); } });
 
   $('btnShare').onclick = async () => {
-    try {
-      if (navigator.share) { await navigator.share({text:lastSummary}); return; }
-    } catch(e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(lastSummary); await ask({title:'Copiato!', text:'Incollalo su WhatsApp quando torna il segnale.'}); }
+    try { if (navigator.share) { await navigator.share({text:lastSummary}); return; } }
+    catch(e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(lastSummary); await ask({title:'Copiato', text:'Incollalo su WhatsApp quando torna il segnale.'}); }
     catch(e) { await ask({title:'Riepilogo', text:lastSummary}); }
   };
 
   $('btnMenu').onclick = async () => {
-    if (!await ask({title:'Nuova serata?', text:'I dati della serata attuale verranno cancellati. I nomi dei giocatori restano.', ok:'Nuova serata', danger:true})) return;
+    if (!await ask({title:'Nuova serata?', text:'Il registro di stasera viene cancellato. I nomi dei giocatori restano.', ok:'Nuova serata', danger:true})) return;
     const names = S.players.map(p => ({id:uid(), name:p.name, left:false}));
     const {budget, rebuy} = S;
     S = fresh(); S.players = names; S.budget = budget; S.rebuy = rebuy;
     render();
   };
 
-  // keep screen on while playing (where supported)
   let lock = null;
   async function keepAwake(){ try { if ('wakeLock' in navigator && S.phase !== 'setup') lock = await navigator.wakeLock.request('screen'); } catch(e){} }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
