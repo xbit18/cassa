@@ -47,7 +47,7 @@
   header{display:flex;align-items:flex-end;justify-content:space-between;padding:18px 18px 10px;max-width:760px;margin:0 auto}
   .brand h1{font:400 38px/1 var(--display);margin:0;color:var(--gold);letter-spacing:.5px;text-shadow:0 2px 0 rgba(0,0,0,.35)}
   .brand h1 em{font-style:normal;color:var(--paper)}
-  .brand p{margin:4px 0 0;color:rgba(244,234,211,.6);font-size:12px;letter-spacing:2px;text-transform:uppercase}
+  .brand p{margin:4px 0 0;color:rgba(244,234,211,.6);font-size:11px;letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
   main{padding:0 14px 130px;max-width:760px;margin:0 auto}
 
   /* ---------- paper ---------- */
@@ -81,7 +81,7 @@
   .btn.block{width:100%}
   .link{padding:6px 2px;color:var(--ink-soft);font-size:13px;text-transform:uppercase;letter-spacing:1px;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px}
   .link:active{color:var(--red)}
-  header .btn.line{padding:8px 12px;font-size:12px}
+  header .btn.line{padding:8px 10px;font-size:11px;white-space:nowrap}
 
   .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .tag{display:flex;align-items:center;gap:4px;padding:6px 6px 6px 12px;border:1.5px solid var(--ink);border-radius:999px;font-weight:700;background:rgba(255,255,255,.35)}
@@ -172,6 +172,28 @@
   .stamp small{display:block;letter-spacing:.5px;text-transform:none;font-weight:400;font-size:13px}
   @keyframes stamp{from{opacity:0;transform:rotate(-4deg) scale(2.2)}to{opacity:1;transform:rotate(-4deg) scale(1)}}
 
+
+  /* ---------- tour ---------- */
+  .tour{position:fixed;inset:0;z-index:50}
+  .tour .hole{position:fixed;border-radius:14px;pointer-events:none;
+    box-shadow:0 0 0 3px var(--gold), 0 0 0 9999px rgba(20,4,6,.78);
+    transition:top .35s cubic-bezier(.3,.9,.3,1),left .35s cubic-bezier(.3,.9,.3,1),width .35s cubic-bezier(.3,.9,.3,1),height .35s cubic-bezier(.3,.9,.3,1)}
+  .tour .hole.none{top:50%!important;left:50%!important;width:0!important;height:0!important;box-shadow:0 0 0 9999px rgba(20,4,6,.82)}
+  .tour .hole::after{content:"";position:absolute;inset:-3px;border-radius:16px;border:2px solid var(--gold);animation:pulse 1.6s ease-out infinite}
+  .tour .hole.none::after{display:none}
+  @keyframes pulse{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.12)}}
+  .tour .tip{position:fixed;left:14px;right:14px;max-width:420px;margin:0 auto;background:var(--paper);border-radius:var(--radius);
+    padding:18px 18px 14px;box-shadow:0 20px 50px rgba(0,0,0,.6);transition:top .35s ease;animation:rise .35s ease both}
+  .tour .tip h3{font:400 24px/1.1 var(--display);margin:0 0 6px}
+  .tour .tip p{margin:0;font-size:15px;color:var(--ink-soft)}
+  .tour .tip p b{color:var(--ink)}
+  .tour .tip .nav{display:flex;align-items:center;justify-content:space-between;margin-top:14px;gap:10px}
+  .tour .dots{display:flex;gap:5px}
+  .tour .dots i{width:7px;height:7px;border-radius:50%;background:var(--rule)}
+  .tour .dots i.on{background:var(--red);transform:scale(1.25)}
+  .tour .nav .btn{padding:10px 16px}
+  .help{width:38px;height:38px;border-radius:50%;padding:0;font:400 20px var(--display);margin-left:8px}
+  .hdr-r{display:flex;align-items:center}
   .hidden{display:none!important}
   dialog{border:0;border-radius:var(--radius);padding:20px;width:min(92vw,420px);background:var(--paper);color:var(--ink);
          box-shadow:0 24px 60px rgba(0,0,0,.6)}
@@ -185,20 +207,23 @@
 <body>
 <header>
   <div class="brand"><h1>Il <em>Banco</em></h1><p id="subtitle">registro della serata</p></div>
-  <button id="btnMenu" class="btn line hidden">Nuova serata</button>
+  <div class="hdr-r">
+    <button id="btnMenu" class="btn line hidden">Nuova serata</button>
+    <button id="btnHelp" class="btn line help" aria-label="Guida">?</button>
+  </div>
 </header>
 
 <main>
   <!-- SETUP -->
   <section id="vSetup" class="hidden">
-    <div class="paper rise">
+    <div id="pRules" class="paper rise">
       <h2>Le regole</h2>
       <div class="row">
         <div><label for="inBudget">Budget iniziale €</label><input id="inBudget" inputmode="decimal" value="20"></div>
         <div><label for="inRebuy">Ricarica €</label><input id="inRebuy" inputmode="decimal" value="5"></div>
       </div>
     </div>
-    <div class="paper rise" style="animation-delay:.08s">
+    <div id="pPlayers" class="paper rise" style="animation-delay:.08s">
       <h2>Al tavolo</h2>
       <div class="row">
         <input id="inName" placeholder="Nome giocatore" autocomplete="off" enterkeyhint="done">
@@ -211,13 +236,13 @@
 
   <!-- GAME -->
   <section id="vGame" class="hidden">
-    <div class="tape">
+    <div id="tape" class="tape">
       <div><small>In cassa</small><b id="tIn">0</b></div>
       <div><small>Ricariche</small><b id="tRebuys">0</b></div>
       <div><small>Al tavolo</small><b id="tTable">0</b></div>
     </div>
     <div id="deck" class="deck"></div>
-    <div class="paper" style="margin-top:16px">
+    <div id="pLog" class="paper" style="margin-top:16px">
       <div class="row" style="align-items:center">
         <h2 style="margin:0">Il registro</h2>
         <button id="btnAddLate" class="link" style="flex:0 0 auto">+ giocatore</button>
@@ -251,6 +276,19 @@
 <div id="barEnd" class="bar hidden"><div class="in">
   <button id="btnBack" class="btn line">← Torna al tavolo</button>
 </div></div>
+
+<div id="tour" class="tour hidden" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+  <div id="tourHole" class="hole none"></div>
+  <div id="tourTip" class="tip">
+    <h3 id="tourTitle"></h3>
+    <p id="tourText"></p>
+    <div class="nav">
+      <button id="tourSkip" class="link">Salta</button>
+      <div id="tourDots" class="dots"></div>
+      <button id="tourNext" class="btn">Avanti</button>
+    </div>
+  </div>
+</div>
 
 <dialog id="dlg">
   <h3 id="dlgTitle"></h3>
@@ -533,7 +571,7 @@
     if (S.players.length < 2) { await ask({title:'Servono almeno 2 giocatori'}); return; }
     S.budget = b; S.rebuy = r; S.phase = 'game'; S.startedAt = Date.now(); S.events = []; S.finals = {};
     S.players.forEach(p => { p.left = false; addEvent('buyin', p.id, b, true); });
-    dealt = false; keepAwake(); render();
+    dealt = false; keepAwake(); render(); maybeTour();
   };
 
   $('btnAddLate').onclick = async () => {
@@ -555,7 +593,7 @@
     render();
   };
 
-  $('btnEnd').onclick = () => { S.phase = 'end'; S.forceSplit = false; lastState = ''; render(); };
+  $('btnEnd').onclick = () => { S.phase = 'end'; S.forceSplit = false; lastState = ''; render(); maybeTour(); };
   $('btnBack').onclick = () => { S.phase = 'game'; render(); };
 
   document.addEventListener('input', e => {
@@ -582,6 +620,78 @@
     render();
   };
 
+
+  // ---------- tour ----------
+  const TOUR_KEY = 'cassa-tour-v1';
+  const TOURS = {
+    setup: [
+      {t:'Benvenuto al Banco', x:'Qui tieni la cassa della serata: ricariche, restituzioni e alla fine <b>chi paga chi</b>. Usatelo su <b>un solo telefono</b>, quello del banchiere: funziona anche senza rete.'},
+      {el:'#pRules', t:'Le regole', x:'Il <b>budget iniziale</b> è quanto prende ognuno all\'inizio. La <b>ricarica</b> è il taglio standard quando uno resta senza fiches.'},
+      {el:'#pPlayers', t:'Chi gioca', x:'Scrivi i nomi uno alla volta. Chi arriva tardi lo aggiungi anche a partita iniziata.'},
+      {el:'#btnStart', t:'Si parte', x:'Quando siete tutti seduti, distribuisci le fiches: ognuno parte con il budget iniziale.'}
+    ],
+    game: [
+      {el:'#tape', t:'Lo scontrino', x:'<b>In cassa</b>: tutto quello che è uscito dal banco. <b>Al tavolo</b>: quanto dovrebbero valere le fiches in gioco. Se a fine serata non torna, ve ne accorgete subito.'},
+      {el:'.card .chip', t:'Tocca la fiche', x:'Un tocco = <b>una ricarica</b> segnata a quel giocatore. Niente carta e penna.'},
+      {el:'.card .acts', t:'Le altre mosse', x:'<b>Altro</b>: ricarica di un importo diverso. <b>Esce</b>: chi va via prima, con il suo saldo. <b>Restituisce</b> compare quando uno ha ricaricato e poi rende soldi al banco.'},
+      {el:'#pLog', t:'Il registro', x:'Ogni operazione con l\'orario: se qualcuno contesta, la prova è qui.'},
+      {el:'#btnUndo', t:'Ditata sbagliata?', x:'<b>Annulla</b> toglie l\'ultima operazione, dopo averti chiesto conferma.'},
+      {el:'#btnEnd', t:'A fine serata', x:'Quando avete finito, si passa a contare le fiches rimaste.'}
+    ],
+    end: [
+      {el:'#endInputs', t:'Si contano le fiches', x:'Per ognuno scrivi il <b>valore in €</b> delle fiches che ha davanti.'},
+      {el:'#checkBox', t:'Il timbro', x:'L\'app controlla che le fiches valgano quanto è uscito dal banco. Se torna, ti mostra i saldi e <b>i pagamenti minimi</b> da fare, anche via PayPal.'}
+    ]
+  };
+  const tourSeen = () => { try { return JSON.parse(localStorage.getItem(TOUR_KEY)) || {}; } catch(e){ return {}; } };
+  const markSeen = k => { try { const s = tourSeen(); s[k] = 1; localStorage.setItem(TOUR_KEY, JSON.stringify(s)); } catch(e){} };
+  let tour = null;
+
+  function startTour(phase, force){
+    if (!TOURS[phase] || tour) return;
+    if (!force && tourSeen()[phase]) return;
+    tour = {phase, steps: TOURS[phase], i: 0};
+    $('tour').classList.remove('hidden');
+    showStep();
+  }
+  function endTour(){
+    if (!tour) return;
+    markSeen(tour.phase);
+    tour = null;
+    $('tour').classList.add('hidden');
+  }
+  function showStep(){
+    const st = tour.steps[tour.i];
+    const target = st.el && document.querySelector(st.el);
+    const hole = $('tourHole'), tip = $('tourTip');
+    $('tourTitle').textContent = st.t;
+    $('tourText').innerHTML = st.x;
+    $('tourDots').innerHTML = tour.steps.map((_,k) => `<i class="${k===tour.i?'on':''}"></i>`).join('');
+    $('tourNext').textContent = tour.i === tour.steps.length-1 ? 'Ho capito' : 'Avanti';
+    tip.style.animation = 'none'; tip.offsetHeight; tip.style.animation = '';
+    if (!target || !target.getClientRects().length) {
+      hole.classList.add('none');
+      tip.style.top = Math.max(20, (innerHeight - tip.offsetHeight) / 2) + 'px';
+      return;
+    }
+    hole.classList.remove('none');
+    const inBar = target.closest('.bar');
+    if (!inBar) target.scrollIntoView({block:'center', behavior:'instant'});
+    requestAnimationFrame(() => placeStep(target));
+  }
+  function placeStep(target){
+    if (!tour) return;
+    const r = target.getBoundingClientRect(), pad = 8, hole = $('tourHole'), tip = $('tourTip');
+    Object.assign(hole.style, {top:(r.top-pad)+'px', left:(r.left-pad)+'px', width:(r.width+pad*2)+'px', height:(r.height+pad*2)+'px'});
+    const h = tip.offsetHeight, below = r.bottom + pad + 14, above = r.top - pad - 14 - h;
+    tip.style.top = (below + h < innerHeight - 10 ? below : Math.max(10, above)) + 'px';
+  }
+  $('tourNext').onclick = () => { if (!tour) return; if (tour.i < tour.steps.length-1) { tour.i++; showStep(); } else endTour(); };
+  $('tourSkip').onclick = endTour;
+  addEventListener('resize', () => { if (tour) showStep(); });
+  $('btnHelp').onclick = () => startTour(S.phase, true);
+  function maybeTour(){ const ph = S.phase; setTimeout(() => { if (S.phase === ph) startTour(ph); }, ph === 'game' ? 900 : 350); }
+
   let lock = null;
   async function keepAwake(){ try { if ('wakeLock' in navigator && S.phase !== 'setup') lock = await navigator.wakeLock.request('screen'); } catch(e){} }
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
@@ -592,6 +702,7 @@
   }
 
   render();
+  maybeTour();
 })();
 </script>
 </body>
