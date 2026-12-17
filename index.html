@@ -206,6 +206,24 @@
   .tour .dots i{width:7px;height:7px;border-radius:50%;background:var(--rule)}
   .tour .dots i.on{background:var(--red);transform:scale(1.25)}
   .tour .nav .btn{padding:10px 16px}
+  .tour .step{font:700 11px var(--type);letter-spacing:1px;text-transform:uppercase;color:var(--red);margin-bottom:4px}
+  /* anteprime delle schermate dentro la guida */
+  .tart{display:flex;gap:10px;justify-content:center;align-items:stretch;background:var(--felt);border-radius:12px;padding:12px;margin-bottom:12px}
+  .tart:empty{display:none}
+  .mcard{background:var(--paper);border-radius:9px;padding:8px 10px;width:104px;text-align:center;box-shadow:0 6px 12px -6px rgba(0,0,0,.8)}
+  .mcard .n{font:400 17px/1 var(--display)}
+  .mcard small{display:block;font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-soft);margin-top:5px}
+  .mcard b{display:block;font-size:13px}
+  .mcard .c{width:38px;height:38px;border-radius:50%;margin:6px auto;background:var(--red);border:3px dashed var(--paper);
+     color:var(--paper);font:400 14px/32px var(--display)}
+  .mcard .o{display:inline-block;border:1.5px solid var(--ink);border-radius:999px;font-size:9px;font-weight:700;padding:2px 8px}
+  .mcard.out{opacity:.65}
+  .mpay{background:var(--paper);border-radius:9px;padding:8px 12px;flex:1;max-width:260px;font-size:13px}
+  .mpay div{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--rule)}
+  .mpay div:last-child{border:0}
+  .mpay span{font:400 16px var(--display)}
+  .mstamp{display:inline-block;border:2px solid var(--green, #2e6b3a);color:var(--green, #2e6b3a);border-radius:6px;font:700 10px var(--type);
+     letter-spacing:1px;text-transform:uppercase;padding:2px 6px;transform:rotate(-3deg);margin-bottom:4px}
   .help{width:38px;height:38px;border-radius:50%;padding:0;font:400 20px var(--display);margin-left:8px}
   .hdr-r{display:flex;align-items:center}
   .seg{display:flex;border:1.5px solid rgba(244,234,211,.4);border-radius:999px;overflow:hidden}
@@ -296,6 +314,8 @@
 <div id="tour" class="tour hidden" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
   <div id="tourHole" class="hole none"></div>
   <div id="tourTip" class="tip">
+    <div id="tourArt" class="tart"></div>
+    <div id="tourStep" class="step"></div>
     <h3 id="tourTitle"></h3>
     <p id="tourText"></p>
     <div class="nav">
@@ -706,20 +726,38 @@
   };
 
 
-  // ---------- guida (solo dal tasto ?) ----------
-  const TOUR_KEY = 'cassa-tour-v1';
+  // ---------- guida ----------
+  // Dalla preparazione la guida fa il giro di tutte e tre le schermate (parte da sola alla prima apertura);
+  // durante la partita e a fine serata il tasto ? spiega solo la schermata corrente.
+  const TOUR_KEY = 'cassa-tour-v2';
+  const chipLbl = () => chips() ? '+' + nOf(S.rebuy) : short(S.rebuy);
+  const artGame = () => `
+    <div class="mcard"><div class="n">Marco</div><small>Preso</small><b>${val(S.budget + S.rebuy)}</b><div class="c">${chipLbl()}</div><span class="o">⋯ Altro</span></div>
+    <div class="mcard out"><div class="n">Luca</div><small>Saldo</small><b>−${val(S.rebuy)}</b><div class="c" style="background:#8a7d6b">✕</div><span class="o">Fuori</span></div>`;
+  const artEnd = () => `
+    <div class="mpay"><div class="mstamp">I conti tornano</div>
+      <div><span>Luca → Marco</span><b>${fmt(S.rebuy)}</b></div>
+      <div><span>Anna → Marco</span><b>${fmt(S.rebuy * 2)}</b></div></div>`;
   const TOURS = {
     setup: [
-      {el:'#pSetup', t:'Prima di iniziare', x:'Imposta quanto vale una fiche, con quante si parte e quante ne dà una <b>ricarica</b>. Poi aggiungi i giocatori. Usa un solo telefono.'}
+      {s:'Benvenuto', t:'Il Banco', x:'Tiene la cassa della serata da <b>un solo telefono</b>: chi ha preso quante fiches, e alla fine chi paga chi. Ti mostro le tre schermate.'},
+      {s:'1 di 3 · Preparazione', el:'#pSetup', t:'Fiches e giocatori', x:'Imposta quanto vale una fiche, con quante si parte e quante ne dà una <b>ricarica</b>. Poi aggiungi i giocatori.'},
+      {s:'1 di 3 · Preparazione', el:'.seg', t:'Fiches o €', x:'Scegli se vedere i conti in fiches o in euro. Puoi cambiare in qualsiasi momento, anche a partita iniziata.'},
+      {s:'2 di 3 · Partita', art:artGame, t:'Una carta per giocatore', x:'Tocca la <b>fiche rossa</b> per segnare una ricarica. Con <b>⋯ Altro</b>: un importo diverso, una restituzione o l\'uscita dal tavolo, che mostra subito il suo saldo.'},
+      {s:'2 di 3 · Partita', t:'Correggere e controllare', x:'In alto vedi quanto è stato preso in totale e le fiches in gioco. <b>↶ Correggi</b> toglie l\'ultima operazione, il <b>Registro</b> le elenca tutte. Con la carta <b>+ Giocatore</b> qualcuno entra a partita iniziata.'},
+      {s:'3 di 3 · Fine serata', art:artEnd, t:'Si contano le fiches', x:'Scrivi quante fiches ha ciascuno. Se i conti tornano, l\'app dice <b>chi paga chi</b> in euro e puoi condividere il riepilogo. Se non tornano, mostra quanto manca.'},
+      {s:'Si parte', el:'#btnStart', t:'Tocca Inizia', x:'Quando hai inserito tutti, tocca <b>Inizia</b>. Il tasto <b>?</b> riapre questa guida.'}
     ],
     game: [
       {el:'.seg', t:'Fiches o €', x:'Scegli se vedere i conti in fiches o in euro. Puoi cambiare quando vuoi.'},
       {el:'.card .chip', t:'Ricarica', x:'Tocca la fiche per segnare una ricarica a quel giocatore.'},
       {el:'.card .more', t:'Altro', x:'Importo diverso, restituzione o uscita dal tavolo.'},
-      {el:'#btnUndo', t:'Correggi', x:'Toglie l\'ultima operazione.'}
+      {el:'#btnUndo', t:'Correggi', x:'Toglie l\'ultima operazione.'},
+      {el:'#btnEnd', t:'Fine serata', x:'Quando avete finito: si contano le fiches e l\'app dice chi paga chi.'}
     ],
     end: [
-      {el:'#endInputs', t:'Fiches finali', x:'Scrivi quante fiches ha ciascuno: l\'app controlla i conti e dice chi paga chi.'}
+      {el:'#endInputs', t:'Fiches finali', x:'Scrivi quante fiches ha ciascuno: l\'app controlla i conti e dice chi paga chi, in euro.'},
+      {el:'#btnBack', t:'Al tavolo', x:'Se manca qualcosa puoi tornare alla partita e correggere.'}
     ]
   };
   const tourSeen = () => { try { return JSON.parse(localStorage.getItem(TOUR_KEY)) || {}; } catch(e){ return {}; } };
@@ -743,6 +781,8 @@
     const st = tour.steps[tour.i];
     const target = st.el && document.querySelector(st.el);
     const hole = $('tourHole'), tip = $('tourTip');
+    $('tourArt').innerHTML = st.art ? st.art() : '';
+    $('tourStep').textContent = st.s || '';
     $('tourTitle').textContent = st.t;
     $('tourText').innerHTML = st.x;
     $('tourDots').innerHTML = tour.steps.map((_,k) => `<i class="${k===tour.i?'on':''}"></i>`).join('');
@@ -780,6 +820,7 @@
   }
 
   render();
+  if (S.phase === 'setup') setTimeout(() => startTour('setup'), 400);   // solo alla prima apertura
 })();
 </script>
 </body>

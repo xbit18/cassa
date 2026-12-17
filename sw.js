@@ -1,5 +1,5 @@
 // Cambia VERSION quando aggiorni i file, così i telefoni scaricano la nuova versione
-const VERSION = 'cassa-v4';
+const VERSION = 'cassa-v5';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png', './fonts/gloock.woff2', './fonts/courier-prime-400.woff2', './fonts/courier-prime-700.woff2'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
