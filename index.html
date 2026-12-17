@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cassa">
+<title>Cassa – serata a carte</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root{
+    --bg:#0f3d2e; --bg2:#14513c; --card:#fbf8f1; --ink:#1d1d1b; --muted:#6b6b63;
+    --red:#b3261e; --green:#1e7a46; --gold:#c9a227; --line:#e4dfd2;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;color:#fff}
+  header h1{font-size:20px;margin:0;letter-spacing:.3px}
+  header h1 span{color:var(--gold)}
+  main{padding:0 12px 120px;max-width:720px;margin:0 auto}
+  .card{background:var(--card);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+  h2{font-size:17px;margin:0 0 10px}
+  label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+  input{width:100%;font-size:18px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+  .row{display:flex;gap:8px;align-items:center}
+  .row > *{flex:1}
+  button{font:inherit;border:0;border-radius:10px;padding:12px 14px;font-weight:600;cursor:pointer}
+  .btn{background:var(--bg2);color:#fff}
+  .btn.gold{background:var(--gold);color:#1d1d1b}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+  .btn.red{background:var(--red);color:#fff}
+  .btn.small{padding:8px 10px;font-size:14px}
+  .btn.block{width:100%}
+  header .btn.ghost{color:#fff;border-color:rgba(255,255,255,.35)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{background:#efe9da;border-radius:999px;padding:6px 6px 6px 12px;display:flex;align-items:center;gap:6px}
+  .chip button{background:transparent;padding:2px 8px;color:var(--red);font-size:18px;line-height:1}
+  .players{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
+  .p{background:var(--card);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+  .p.left{opacity:.55}
+  .p .name{font-weight:700;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .p .meta{font-size:13px;color:var(--muted)}
+  .p .meta b{color:var(--ink);font-size:16px}
+  .p .plus{font-size:22px;padding:16px 8px;background:var(--bg2);color:#fff}
+  .p .plus:active{transform:scale(.97)}
+  .p .tools{display:flex;gap:6px}
+  .p .tools button{flex:1}
+  .totals{display:flex;justify-content:space-between;color:#fff;padding:4px 4px 12px;font-size:14px}
+  .totals b{font-size:18px;color:var(--gold)}
+  .log{max-height:260px;overflow:auto;font-size:14px}
+  .log div{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0}
+  .log time{color:var(--muted);margin-right:8px;font-variant-numeric:tabular-nums}
+  .bar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(15,61,46,.96);display:flex;gap:8px;max-width:720px;margin:0 auto}
+  .bar button{flex:1}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .pos{color:var(--green);font-weight:700}
+  .neg{color:var(--red);font-weight:700}
+  .warn{background:#fdecea;color:var(--red);border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:600}
+  .ok{background:#e6f4ea;color:var(--green);border-radius:10px;padding:10px 12px;margin:10px 0;font-weight:600}
+  .pay{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:17px}
+  .muted{color:var(--muted);font-size:14px}
+  .hidden{display:none!important}
+  dialog{border:0;border-radius:16px;padding:18px;width:min(92vw,420px);background:var(--card)}
+  dialog::backdrop{background:rgba(0,0,0,.5)}
+  dialog h3{margin:0 0 6px}
+  dialog .row{margin-top:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🂡 Cassa <span>serata</span></h1>
+  <button id="btnMenu" class="btn ghost small hidden">Nuova serata</button>
+</header>
+
+<main>
+  <!-- SETUP -->
+  <section id="vSetup" class="hidden">
+    <div class="card">
+      <h2>Regole della serata</h2>
+      <div class="row">
+        <div><label for="inBudget">Budget iniziale (€)</label><input id="inBudget" inputmode="decimal" value="20"></div>
+        <div><label for="inRebuy">Ricarica (€)</label><input id="inRebuy" inputmode="decimal" value="5"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Giocatori</h2>
+      <div class="row">
+        <input id="inName" placeholder="Nome" autocomplete="off" enterkeyhint="done">
+        <button id="btnAdd" class="btn" style="flex:0 0 auto">Aggiungi</button>
+      </div>
+      <div id="setupChips" class="chips"></div>
+    </div>
+    <button id="btnStart" class="btn gold block">Inizia la serata</button>
+  </section>
+
+  <!-- GAME -->
+  <section id="vGame" class="hidden">
+    <div class="totals">
+      <span>In cassa<br><b id="tIn">0</b></span>
+      <span>Ricariche<br><b id="tRebuys">0</b></span>
+      <span>Al tavolo<br><b id="tTable">0</b></span>
+    </div>
+    <div id="playersGrid" class="players"></div>
+    <div class="card" style="margin-top:12px">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">Storico</h2>
+        <button id="btnAddLate" class="btn ghost small" style="flex:0 0 auto">+ giocatore</button>
+      </div>
+      <div id="log" class="log" style="margin-top:8px"></div>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section id="vEnd" class="hidden">
+    <div class="card">
+      <h2>Conta le fiches</h2>
+      <p class="muted" style="margin-top:0">Inserisci il valore in € delle fiches rimaste a ciascuno.</p>
+      <div id="endInputs"></div>
+      <div id="checkBox"></div>
+    </div>
+    <div id="resultCard" class="card hidden">
+      <h2>Saldi</h2>
+      <table id="resTable"></table>
+      <h2 style="margin-top:16px">Chi paga chi</h2>
+      <div id="payList"></div>
+      <button id="btnShare" class="btn gold block" style="margin-top:14px">Condividi riepilogo</button>
+    </div>
+  </section>
+</main>
+
+<div id="barGame" class="bar hidden">
+  <button id="btnUndo" class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.35)">↶ Annulla</button>
+  <button id="btnEnd" class="btn gold">Fine serata</button>
+</div>
+<div id="barEnd" class="bar hidden">
+  <button id="btnBack" class="btn ghost" style="color:#fff;border-color:rgba(255,255,255,.35)">← Torna al gioco</button>
+</div>
+
+<dialog id="dlg">
+  <h3 id="dlgTitle"></h3>
+  <p id="dlgText" class="muted"></p>
+  <input id="dlgInput" inputmode="decimal" class="hidden">
+  <div class="row">
+    <button id="dlgCancel" class="btn ghost">Annulla</button>
+    <button id="dlgOk" class="btn">OK</button>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const KEY = 'cassa-serata-v1';
+  const $ = id => document.getElementById(id);
+  const fmt = c => new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(c/100);
+  const fmtSigned = c => (c > 0 ? '+' : '') + fmt(c);
+  const toCents = s => {
+    if (s == null) return NaN;
+    const n = parseFloat(String(s).trim().replace(/\s|€/g,'').replace(',', '.'));
+    return Number.isFinite(n) ? Math.round(n*100) : NaN;
+  };
+  const hhmm = t => new Date(t).toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'});
+  const uid = () => Math.random().toString(36).slice(2,9);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  let S = load() || fresh();
+  function fresh(){ return {phase:'setup', budget:2000, rebuy:500, players:[], events:[], finals:{}, startedAt:null}; }
+  function load(){ try { return JSON.parse(localStorage.getItem(KEY)); } catch(e){ return null; } }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+  // ---------- dialog helpers ----------
+  function ask({title, text='', input=false, value='', ok='OK', danger=false}){
+    return new Promise(res => {
+      const d = $('dlg');
+      $('dlgTitle').textContent = title;
+      $('dlgText').textContent = text;
+      $('dlgText').classList.toggle('hidden', !text);
+      const inp = $('dlgInput');
+      inp.classList.toggle('hidden', !input);
+      inp.value = value;
+      $('dlgOk').textContent = ok;
+      $('dlgOk').className = 'btn' + (danger ? ' red' : '');
+      const done = v => { d.close(); $('dlgOk').onclick = $('dlgCancel').onclick = null; res(v); };
+      $('dlgOk').onclick = () => done(input ? inp.value : true);
+      $('dlgCancel').onclick = () => done(null);
+      inp.onkeydown = e => { if (e.key === 'Enter') done(inp.value); };
+      d.showModal();
+      if (input) setTimeout(() => { inp.focus(); inp.select(); }, 50);
+    });
+  }
+
+  // ---------- derived ----------
+  const player = id => S.players.find(p => p.id === id);
+  const paidIn = id => S.events.filter(e => e.pid === id && (e.type === 'buyin' || e.type === 'rebuy')).reduce((a,e) => a + e.amount, 0);
+  const rebuyCount = id => S.events.filter(e => e.pid === id && e.type === 'rebuy').length;
+  const totalIn = () => S.events.filter(e => e.type === 'buyin' || e.type === 'rebuy').reduce((a,e) => a + e.amount, 0);
+  const totalRebuys = () => S.events.filter(e => e.type === 'rebuy').reduce((a,e) => a + e.amount, 0);
+  const leftOut = () => S.events.filter(e => e.type === 'leave').reduce((a,e) => a + e.amount, 0);
+
+  // ---------- render ----------
+  function render(){
+    ['vSetup','vGame','vEnd','barGame','barEnd'].forEach(id => $(id).classList.add('hidden'));
+    $('btnMenu').classList.toggle('hidden', S.phase === 'setup');
+    if (S.phase === 'setup') renderSetup();
+    if (S.phase === 'game') renderGame();
+    if (S.phase === 'end') renderEnd();
+    save();
+  }
+
+  function renderSetup(){
+    $('vSetup').classList.remove('hidden');
+    $('inBudget').value = String(S.budget/100).replace('.', ',');
+    $('inRebuy').value = String(S.rebuy/100).replace('.', ',');
+    $('setupChips').innerHTML = S.players.map(p =>
+      `<span class="chip">${esc(p.name)}<button data-rm="${p.id}" aria-label="Rimuovi">×</button></span>`).join('')
+      || '<span class="muted">Nessun giocatore ancora.</span>';
+  }
+
+  function renderGame(){
+    $('vGame').classList.remove('hidden');
+    $('barGame').classList.remove('hidden');
+    const tin = totalIn();
+    $('tIn').textContent = fmt(tin);
+    $('tRebuys').textContent = fmt(totalRebuys());
+    $('tTable').textContent = fmt(tin - leftOut());
+    $('playersGrid').innerHTML = S.players.map(p => {
+      const paid = paidIn(p.id);
+      if (p.left) {
+        const out = S.finals[p.id] || 0;
+        const net = out - paid;
+        return `<div class="p left">
+          <div class="name">${esc(p.name)}</div>
+          <div class="meta">Uscito alle ${hhmm(p.leftAt)}<br>Saldo <b class="${net>=0?'pos':'neg'}">${fmtSigned(net)}</b></div>
+        </div>`;
+      }
+      return `<div class="p">
+        <div class="name">${esc(p.name)}</div>
+        <div class="meta">Preso in tutto <b>${fmt(paid)}</b><br>${rebuyCount(p.id)} ${rebuyCount(p.id)===1?'ricarica':'ricariche'}</div>
+        <button class="plus" data-rebuy="${p.id}">+ ${fmt(S.rebuy)}</button>
+        <div class="tools">
+          <button class="btn ghost small" data-custom="${p.id}">Altro…</button>
+          <button class="btn ghost small" data-leave="${p.id}">Esce</button>
+        </div>
+      </div>`;
+    }).join('');
+    const labels = {buyin:'entra', rebuy:'ricarica', leave:'esce con'};
+    $('log').innerHTML = S.events.slice().reverse().map(e => {
+      const p = player(e.pid);
+      return `<div><span><time>${hhmm(e.t)}</time>${esc(p ? p.name : '?')} ${labels[e.type]}</span><span>${fmt(e.amount)}</span></div>`;
+    }).join('') || '<span class="muted">Ancora niente.</span>';
+  }
+
+  function renderEnd(){
+    $('vEnd').classList.remove('hidden');
+    $('barEnd').classList.remove('hidden');
+    const active = S.players.filter(p => !p.left);
+    // keep existing inputs' focus/values: only rebuild if structure changed
+    const sig = active.map(p => p.id).join(',');
+    const box = $('endInputs');
+    if (box.dataset.sig !== sig) {
+      box.dataset.sig = sig;
+      box.innerHTML = active.map(p => `
+        <label for="f_${p.id}">${esc(p.name)} <span class="muted">(ha preso ${fmt(paidIn(p.id))})</span></label>
+        <input id="f_${p.id}" data-final="${p.id}" inputmode="decimal" placeholder="0" value="${S.finals[p.id] != null ? String(S.finals[p.id]/100).replace('.', ',') : ''}">`).join('');
+    }
+    updateCheck();
+  }
+
+  function updateCheck(){
+    const active = S.players.filter(p => !p.left);
+    const missing = active.filter(p => S.finals[p.id] == null || isNaN(S.finals[p.id]));
+    const tin = totalIn();
+    const declared = S.players.reduce((a,p) => a + (S.finals[p.id] || 0), 0);
+    const diff = declared - tin;
+    let html = '';
+    if (missing.length) {
+      html = `<p class="muted">Mancano: ${missing.map(p => esc(p.name)).join(', ')}</p>`;
+      $('resultCard').classList.add('hidden');
+    } else if (diff !== 0) {
+      html = `<div class="warn">I conti non tornano: in cassa sono entrati ${fmt(tin)}, le fiches valgono ${fmt(declared)} (${diff>0?'ci sono':'mancano'} ${fmt(Math.abs(diff))}).
+        <br><span style="font-weight:400">Ricontate le fiches o controllate lo storico. Se non salta fuori:</span></div>
+        <button id="btnForce" class="btn ghost block">Dividi la differenza tra tutti e calcola</button>`;
+      $('resultCard').classList.toggle('hidden', !S.forceSplit);
+      if (S.forceSplit) showResults(diff);
+    } else {
+      html = `<div class="ok">✓ I conti tornano: ${fmt(tin)} entrati, ${fmt(declared)} in fiches.</div>`;
+      S.forceSplit = false;
+      showResults(0);
+      $('resultCard').classList.remove('hidden');
+    }
+    $('checkBox').innerHTML = html;
+    save();
+  }
+
+  function balances(diff){
+    const n = S.players.length;
+    // distribute the discrepancy equally (in cents), remainder to first players
+    const base = Math.trunc(diff / n), rem = diff - base*n;
+    return S.players.map((p,i) => {
+      const adj = base + (i < Math.abs(rem) ? Math.sign(rem) : 0);
+      return {p, paid: paidIn(p.id), out: S.finals[p.id] || 0, net: (S.finals[p.id] || 0) - paidIn(p.id) - adj};
+    });
+  }
+
+  function settle(rows){
+    const cred = rows.filter(r => r.net > 0).map(r => ({n:r.p.name, v:r.net})).sort((a,b) => b.v-a.v);
+    const debt = rows.filter(r => r.net < 0).map(r => ({n:r.p.name, v:-r.net})).sort((a,b) => b.v-a.v);
+    const pays = []; let i = 0, j = 0;
+    while (i < debt.length && j < cred.length) {
+      const x = Math.min(debt[i].v, cred[j].v);
+      if (x > 0) pays.push({from:debt[i].n, to:cred[j].n, v:x});
+      debt[i].v -= x; cred[j].v -= x;
+      if (!debt[i].v) i++;
+      if (!cred[j].v) j++;
+    }
+    return pays;
+  }
+
+  let lastSummary = '';
+  function showResults(diff){
+    const rows = balances(diff);
+    $('resTable').innerHTML = `<tr><th>Giocatore</th><th class="num">Preso</th><th class="num">Fiches</th><th class="num">Saldo</th></tr>` +
+      rows.map(r => `<tr><td>${esc(r.p.name)}</td><td class="num">${fmt(r.paid)}</td><td class="num">${fmt(r.out)}</td>
+        <td class="num ${r.net>0?'pos':r.net<0?'neg':''}">${fmtSigned(r.net)}</td></tr>`).join('');
+    const pays = settle(rows);
+    $('payList').innerHTML = pays.length
+      ? pays.map(x => `<div class="pay"><span>${esc(x.from)} → ${esc(x.to)}</span><b>${fmt(x.v)}</b></div>`).join('')
+      : '<p class="muted">Nessuno deve niente a nessuno. Pari!</p>';
+    const d = new Date(S.startedAt || Date.now()).toLocaleDateString('it-IT');
+    lastSummary = `🂡 Serata a carte del ${d}\n` +
+      (diff ? `(differenza di ${fmt(Math.abs(diff))} divisa tra tutti)\n` : '') +
+      `\nSaldi:\n` + rows.map(r => `• ${r.p.name}: ${fmtSigned(r.net)}`).join('\n') +
+      `\n\nPagamenti:\n` + (pays.length ? pays.map(x => `• ${x.from} → ${x.to}: ${fmt(x.v)}`).join('\n') : '• nessuno');
+  }
+
+  // ---------- actions ----------
+  function addEvent(type, pid, amount, init){ S.events.push({id:uid(), t:Date.now(), type, pid, amount, init:!!init}); }
+
+  async function addPlayer(name, late){
+    name = (name || '').trim();
+    if (!name) return;
+    if (S.players.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+      await ask({title:'Nome già presente', text:'Usa un nome diverso (es. aggiungi l\'iniziale del cognome).'}); return;
+    }
+    const p = {id:uid(), name, left:false};
+    S.players.push(p);
+    if (late) addEvent('buyin', p.id, S.budget);
+    render();
+  }
+
+  document.addEventListener('click', async e => {
+    const t = e.target.closest('button'); if (!t) return;
+    const d = t.dataset;
+    if (d.rm) { S.players = S.players.filter(p => p.id !== d.rm); render(); }
+    else if (d.rebuy) { addEvent('rebuy', d.rebuy, S.rebuy); if (navigator.vibrate) navigator.vibrate(30); render(); }
+    else if (d.custom) {
+      const v = await ask({title:`Ricarica per ${player(d.custom).name}`, text:'Importo in €', input:true, value:String(S.rebuy/100).replace('.', ',')});
+      const c = toCents(v); if (c > 0) { addEvent('rebuy', d.custom, c); render(); }
+    }
+    else if (d.leave) {
+      const p = player(d.leave);
+      const v = await ask({title:`${p.name} va via`, text:`Valore in € delle fiches che gli restano (ha preso ${fmt(paidIn(p.id))}).`, input:true, value:'', ok:'Conferma'});
+      const c = toCents(v); if (isNaN(c) || c < 0) return;
+      p.left = true; p.leftAt = Date.now(); S.finals[p.id] = c; addEvent('leave', p.id, c);
+      const net = c - paidIn(p.id);
+      render();
+      await ask({title:`Saldo di ${p.name}: ${fmtSigned(net)}`,
+        text: net < 0 ? `Deve ${fmt(-net)}. Può lasciarli al banco o mandarli dopo (PayPal ecc.): l'app li conteggia comunque nei pagamenti finali.`
+            : net > 0 ? `Deve ricevere ${fmt(net)}: li avrà nei pagamenti di fine serata.` : 'Esce in pari.'});
+    }
+  });
+
+  $('btnAdd').onclick = () => { addPlayer($('inName').value); $('inName').value = ''; $('inName').focus(); };
+  $('inName').addEventListener('keydown', e => { if (e.key === 'Enter') $('btnAdd').click(); });
+  $('inBudget').onchange = () => { const c = toCents($('inBudget').value); if (c > 0) S.budget = c; render(); };
+  $('inRebuy').onchange = () => { const c = toCents($('inRebuy').value); if (c > 0) S.rebuy = c; render(); };
+
+  $('btnStart').onclick = async () => {
+    const b = toCents($('inBudget').value), r = toCents($('inRebuy').value);
+    if (!(b > 0) || !(r > 0)) { await ask({title:'Controlla budget e ricarica'}); return; }
+    if (S.players.length < 2) { await ask({title:'Servono almeno 2 giocatori'}); return; }
+    S.budget = b; S.rebuy = r; S.phase = 'game'; S.startedAt = Date.now(); S.events = []; S.finals = {};
+    S.players.forEach(p => { p.left = false; addEvent('buyin', p.id, b, true); });
+    keepAwake(); render();
+  };
+
+  $('btnAddLate').onclick = async () => {
+    const v = await ask({title:'Nuovo giocatore', text:`Entra con il budget iniziale (${fmt(S.budget)}).`, input:true, ok:'Aggiungi'});
+    if (v) addPlayer(v, true);
+  };
+
+  $('btnUndo').onclick = async () => {
+    const e = S.events[S.events.length-1];
+    if (!e || e.init) { await ask({title:'Niente da annullare'}); return; }
+    const p = player(e.pid);
+    const what = e.type === 'rebuy' ? `ricarica di ${fmt(e.amount)} a ${p.name}` : e.type === 'leave' ? `uscita di ${p.name}` : `ingresso di ${p.name}`;
+    if (!await ask({title:'Annullare?', text:`Ultima operazione: ${what} (${hhmm(e.t)}).`, ok:'Annulla operazione', danger:true})) return;
+    S.events.pop();
+    if (e.type === 'leave') { p.left = false; delete p.leftAt; delete S.finals[p.id]; }
+    if (e.type === 'buyin') { S.players = S.players.filter(x => x.id !== e.pid); }
+    render();
+  };
+
+  $('btnEnd').onclick = () => { S.phase = 'end'; S.forceSplit = false; render(); };
+  $('btnBack').onclick = () => { S.phase = 'game'; render(); };
+
+  document.addEventListener('input', e => {
+    const id = e.target.dataset && e.target.dataset.final; if (!id) return;
+    const c = toCents(e.target.value);
+    if (e.target.value.trim() === '' || isNaN(c) || c < 0) delete S.finals[id]; else S.finals[id] = c;
+    S.forceSplit = false;
+    updateCheck();
+  });
+  $('checkBox').addEventListener('click', e => { if (e.target.id === 'btnForce') { S.forceSplit = true; updateCheck(); } });
+
+  $('btnShare').onclick = async () => {
+    try {
+      if (navigator.share) { await navigator.share({text:lastSummary}); return; }
+    } catch(e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(lastSummary); await ask({title:'Copiato!', text:'Incollalo su WhatsApp quando torna il segnale.'}); }
+    catch(e) { await ask({title:'Riepilogo', text:lastSummary}); }
+  };
+
+  $('btnMenu').onclick = async () => {
+    if (!await ask({title:'Nuova serata?', text:'I dati della serata attuale verranno cancellati. I nomi dei giocatori restano.', ok:'Nuova serata', danger:true})) return;
+    const names = S.players.map(p => ({id:uid(), name:p.name, left:false}));
+    const {budget, rebuy} = S;
+    S = fresh(); S.players = names; S.budget = budget; S.rebuy = rebuy;
+    render();
+  };
+
+  // keep screen on while playing (where supported)
+  let lock = null;
+  async function keepAwake(){ try { if ('wakeLock' in navigator && S.phase !== 'setup') lock = await navigator.wakeLock.request('screen'); } catch(e){} }
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });
+  keepAwake();
+
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
