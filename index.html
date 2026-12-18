@@ -653,7 +653,7 @@
     const t = e.target.closest('button'); if (!t) return;
     const d = t.dataset;
     if (d.rm) { S.players = S.players.filter(p => p.id !== d.rm); render(); }
-    else if (d.rebuy) { addEvent('rebuy', d.rebuy, S.rebuy); bumpId = d.rebuy; if (navigator.vibrate) navigator.vibrate(30); render(); }
+    else if (d.rebuy) { addEvent('rebuy', d.rebuy, S.rebuy); bumpId = d.rebuy; chaChing(); if (navigator.vibrate) navigator.vibrate(30); render(); }
     else if (d.unit) { S.unit = d.unit; render(); }
     else if (d.more) doMore(d.more);
     else if (t.id === 'btnAddLate') addLate();
@@ -809,6 +809,33 @@
   $('tourSkip').onclick = endTour;
   addEventListener('resize', () => { if (tour) showStep(); });
   $('btnHelp').onclick = () => startTour(S.phase, true);
+
+  // ---------- suono della ricarica ----------
+  // Web Audio: parte subito e più tocchi di fila si sovrappongono invece di interrompersi.
+  // Il contesto si crea al primo tocco (iOS lo richiede), il file si decodifica una volta sola.
+  const SOUND_FILE = 'cha-ching.mp3';
+  let actx = null, chaBuf = null, chaLoading = null;
+  function audioReady(){
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      if (!chaLoading) chaLoading = fetch(SOUND_FILE).then(r => r.arrayBuffer())
+        .then(ab => new Promise((res, rej) => actx.decodeAudioData(ab, res, rej)))
+        .then(b => { chaBuf = b; }).catch(() => { chaLoading = null; });
+    } catch (e) {}
+  }
+  function chaChing(){
+    audioReady();
+    if (!actx) return;
+    if (!chaBuf) { if (chaLoading) chaLoading.then(() => chaBuf && chaChing()); return; }   // solo il primissimo tocco
+    try {
+      const src = actx.createBufferSource(), g = actx.createGain();
+      src.buffer = chaBuf; g.gain.value = 0.8;
+      src.connect(g).connect(actx.destination); src.start();
+    } catch (e) {}
+  }
+  // prepara audio e file al primo tocco, così già la prima ricarica suona
+  document.addEventListener('pointerdown', audioReady, {once: true, capture: true});
 
   let lock = null;
   async function keepAwake(){ try { if ('wakeLock' in navigator && S.phase !== 'setup') lock = await navigator.wakeLock.request('screen'); } catch(e){} }

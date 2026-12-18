@@ -22,7 +22,7 @@ Aprila una volta dall'icona: da quel momento va anche in modalità aereo.
 ## Funzioni
 - All'inizio si imposta quanto vale una fiche, con quante si parte e quante ne dà una ricarica.
 - Interruttore **Fiches / €** in alto: i conti si vedono in fiches o in euro, e si può cambiare in qualsiasi momento.
-- Ricarica con un tocco sulla fiche. Con "⋯ Altro": ricarica di un altro importo, restituzione (fino alle ricariche ancora aperte) e uscita dal tavolo.
+- Ricarica con un tocco sulla fiche, con il suono di un registratore di cassa. Con "⋯ Altro": ricarica di un altro importo, restituzione (fino alle ricariche ancora aperte) e uscita dal tavolo.
 - Uscita anticipata con saldo immediato, ingresso a partita in corso, "Correggi" per togliere l'ultima operazione.
 - A fine serata si scrive quante fiches ha ciascuno: l'app controlla che i conti tornino e dice chi paga chi, in euro.
 
